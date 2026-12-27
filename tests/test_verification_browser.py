@@ -208,7 +208,7 @@ class BrowserVerificationTests(unittest.TestCase):
 ANUBIS_FIXTURES = Path(__file__).resolve().parent / "fixtures" / "anubis"
 ANUBIS_PREFIX = "/.within.website/x/cmd/anubis/"
 AUTH_COOKIE = "techaro.lol-anubis-auth-test"
-# The difficulty FlashThemes used on 2026-11-11 (about a second in Chromium 87).
+# The difficulty a live site used on 2026-11-11 (about a second in Chromium 87).
 DIFFICULTY = 4
 
 
@@ -418,7 +418,7 @@ class AnubisBrowserTests(unittest.TestCase):
             self.assertTrue(controller.ensure_verified())
 
         self.assertEqual(presenters, [])
-        self.assertTrue(self.driver.title.startswith("FlashThemes"))
+        self.assertTrue(self.driver.title.startswith("Example Wrapper"))
         self.assertEqual(self.driver.current_url, self.base + "/site/movie?id=42")
         self.assertEqual(self.driver.session_id, session)
         self.assertEqual(self.driver.get_window_rect(), rect)
@@ -503,7 +503,7 @@ class AnubisBrowserTests(unittest.TestCase):
         ):
             self.assertTrue(controller.ensure_verified())
         self.assertEqual(len(presenters), 1)
-        self.assertTrue(self.driver.title.startswith("FlashThemes"))
+        self.assertTrue(self.driver.title.startswith("Example Wrapper"))
         interactions = [
             e.get("interaction")
             for e in self.events(stream)

@@ -16,4 +16,4 @@
 - Added a Components page to the GUI (Advanced ▸ Manage components…) for installing, repairing and removing the URL protocol.
 - Added the `[protocol] output_dir` setting for recordings started from links.
 - Rewrote the README as an entry point and brought the wiki up to date, including a complete CLI reference.
-- Added Anubis verification support for sites such as FlashThemes: GoExport waits for Anubis' proof-of-work check to finish in its own browser, only showing the browser if the check stalls, and explains when a site's check cannot run in Chromium 87.
+- Added Anubis verification support: GoExport waits for Anubis' proof-of-work check to finish in its own browser, only showing the browser if the check stalls, and explains when a site's check cannot run in Chromium 87.

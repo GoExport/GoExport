@@ -48,7 +48,7 @@ def anubis(**overrides):
 
 def page(anubis_signals=None, **overrides):
     values = {
-        "url": "https://flashthemes.net/",
+        "url": "https://wrapper.example/",
         "title": "Making sure you're not a bot!",
         "readyState": "complete",
         "strong": [],
@@ -159,7 +159,7 @@ class AnubisDetectionTests(unittest.TestCase):
 
     def test_pass_challenge_redirect_is_not_the_real_page(self):
         redirect = page(
-            url="https://flashthemes.net/.within.website/x/cmd/anubis/api/pass-challenge?id=1",
+            url="https://wrapper.example/.within.website/x/cmd/anubis/api/pass-challenge?id=1",
             anubis_signals=NOT_ANUBIS,
             title="",
         )
@@ -167,9 +167,9 @@ class AnubisDetectionTests(unittest.TestCase):
         self.assertIs(result.kind, ChallengeKind.NONE)
         self.assertFalse(result.ready)
 
-    def test_real_flashthemes_page_is_not_a_challenge(self):
+    def test_real_site_page_is_not_a_challenge(self):
         real = page(
-            title="FlashThemes - Make your own cartoons and animations easily.",
+            title="Example Wrapper - Make your own cartoons and animations easily.",
             anubis_signals=NOT_ANUBIS,
             text="Make your own cartoons. Protected by Anubis From Techaro.",
         )
@@ -207,7 +207,7 @@ def challenge(challenge_id="c1", progress="10", status="Calculating..."):
     return ChallengeResult(
         ChallengeKind.CHALLENGE,
         "Anubis fast challenge (difficulty 4)",
-        "https://flashthemes.net/",
+        "https://wrapper.example/",
         True,
         ChallengeProvider.ANUBIS,
         f"Making sure you're not a bot! {status}",
@@ -221,7 +221,7 @@ REDIRECTING = ChallengeResult(ChallengeKind.NONE, url="https://ft/", ready=False
 CLOUDFLARE = ChallengeResult(
     ChallengeKind.CHALLENGE,
     "title",
-    "https://flashthemes.net/",
+    "https://wrapper.example/",
     provider=ChallengeProvider.CLOUDFLARE,
 )
 
@@ -403,7 +403,7 @@ class AnubisControllerTests(unittest.TestCase):
         unsupported = ChallengeResult(
             ChallengeKind.UNSUPPORTED,
             "Anubis reports that this browser cannot run its check",
-            "https://flashthemes.net/",
+            "https://wrapper.example/",
             provider=ChallengeProvider.ANUBIS,
             detail="Missing feature Web Workers",
         )
@@ -421,7 +421,7 @@ class AnubisControllerTests(unittest.TestCase):
         failed = ChallengeResult(
             ChallengeKind.FAILED,
             "Anubis challenge error",
-            "https://flashthemes.net/",
+            "https://wrapper.example/",
             provider=ChallengeProvider.ANUBIS,
             detail="Calculation error! all proof of work workers failed at runtime",
         )
@@ -434,7 +434,7 @@ class AnubisControllerTests(unittest.TestCase):
         blocked = ChallengeResult(
             ChallengeKind.BLOCKED,
             "Anubis access-denied page",
-            "https://flashthemes.net/",
+            "https://wrapper.example/",
             provider=ChallengeProvider.ANUBIS,
             detail="Oh noes! Access Denied: error code 4f2a",
         )

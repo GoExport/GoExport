@@ -17,7 +17,7 @@ class ValidRequestTests(unittest.TestCase):
         request = parse_request(
             "goexport://record/?movie_id=0Abc_d.e&user_id=42&format=mkv"
             "&resolution=1920X1080&wide=false&outro=no"
-            "&url=https%3A%2F%2Fflashthemes.net%2F"
+            "&url=https%3A%2F%2Fwrapper.example%2F"
             "&api_url=http://localhost:4343/"
             "&swf_url=https://cdn.example/player.swf"
             "&store_path=https://cdn.example/store/%3Cstore%3E"
@@ -33,7 +33,7 @@ class ValidRequestTests(unittest.TestCase):
                 "--resolution=1920x1080",
                 "--no-wide",
                 "--no-outro",
-                "--url=https://flashthemes.net/",
+                "--url=https://wrapper.example/",
                 "--api-url=http://localhost:4343/",
                 "--swf-url=https://cdn.example/player.swf",
                 "--store-path=https://cdn.example/store/<store>",

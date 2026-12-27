@@ -91,13 +91,13 @@ class ConfigurationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "config.toml"
             path.write_text(
-                "[replacements]\nowner_id = '{user_id}'\nsite = 'FlashThemes'\n"
+                "[replacements]\nowner_id = '{user_id}'\nsite = 'Example'\n"
             )
             overrides = load_overrides(path, config.BASE_DIR, config.SUPPORTED_FORMATS)
 
         self.assertEqual(
             overrides["PLACEHOLDER_REPLACEMENTS"],
-            {"owner_id": "{user_id}", "site": "FlashThemes"},
+            {"owner_id": "{user_id}", "site": "Example"},
         )
 
     def test_obs_configuration_is_validated(self):

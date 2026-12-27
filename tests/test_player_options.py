@@ -11,7 +11,7 @@ from goexport.player_options import (
 
 
 class PlayerReplacementTests(unittest.TestCase):
-    def test_flashthemes_owner_id_uses_runtime_user_id(self):
+    def test_owner_id_uses_runtime_user_id(self):
         value = resolve_placeholders(
             "https://example/store/<store>?v={owner_id}",
             {"user_id": "12345"},
