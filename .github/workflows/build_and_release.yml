@@ -79,6 +79,13 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get install -y --no-install-recommends x11vnc tigervnc-viewer
+          # The runner image can ship older library versions whose source has left
+          # the Ubuntu archive. Upgrade them so the sources collected below exist.
+          apt-cache depends --recurse --installed --no-recommends --no-suggests \
+            --no-conflicts --no-breaks --no-replaces --no-enhances \
+            x11vnc tigervnc-viewer \
+            | grep '^[a-z0-9]' | sort -u \
+            | xargs sudo apt-get install -y --no-install-recommends --only-upgrade
           python scripts/bundle_linux_vnc.py
           cat bin/vnc/SOURCES.txt
 
