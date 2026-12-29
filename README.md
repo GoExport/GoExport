@@ -1,5 +1,12 @@
 # GoExport
 
+> [!NOTE]
+> This project utilizes artificial intelligence (AI) as an assistive tool throughout its development. AI may be used for code generation, debugging, optimization, documentation, and research.
+>
+> The use of AI does not replace human oversight, decision-making, or responsibility. The maintainer remains responsible for the project's development, direction, and maintenance.
+>
+> This disclosure is provided in the interest of transparency with users, contributors, and the wider open-source community.
+
 GoExport 2 exports GoAnimate and Wrapper: Offline movies to MP4, MOV, or MKV by playing them in a Flash-enabled Chromium 87 browser. It is a portable application: extract it anywhere and run it, with no installer or administrator rights.
 
 A release contains two programs:
