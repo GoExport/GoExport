@@ -6,6 +6,7 @@ from __future__ import annotations
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 MACHO_MAGIC = {
@@ -14,17 +15,29 @@ MACHO_MAGIC = {
 }
 
 
-def minimum_version(load_commands: str) -> tuple[int, ...] | None:
+def minimum_version(output: str) -> tuple[int, ...] | None:
     """Read the deployment target from ``otool -l`` output."""
     match = re.search(
         r"cmd LC_BUILD_VERSION\n.*?minos ([\d.]+)"
         r"|cmd LC_VERSION_MIN_MACOSX\n.*?version ([\d.]+)",
-        load_commands,
+        output,
         re.DOTALL,
     )
     if match is None:
         return None
     return tuple(int(part) for part in (match[1] or match[2]).split("."))
+
+
+def load_commands(path: Path) -> subprocess.CompletedProcess[str]:
+    # otool reads "name (GPU)" as an archive member, so give it a plain name.
+    with tempfile.TemporaryDirectory() as directory:
+        link = Path(directory) / "binary"
+        link.symlink_to(path.resolve())
+        return subprocess.run(
+            ["otool", "-arch", "x86_64", "-l", str(link)],
+            capture_output=True,
+            text=True,
+        )
 
 
 def main() -> int:
@@ -38,11 +51,7 @@ def main() -> int:
             with path.open("rb") as file:
                 if file.read(4) not in MACHO_MAGIC:
                     continue
-            result = subprocess.run(
-                ["otool", "-arch", "x86_64", "-l", str(path)],
-                capture_output=True,
-                text=True,
-            )
+            result = load_commands(path)
             checked += 1
             if result.returncode or "Load command" not in result.stdout:
                 failures.append(f"{path}: no Intel (x86_64) code")

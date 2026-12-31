@@ -64,7 +64,9 @@ def install_chromium(dependency: Dependency, context: InstallContext) -> None:
                 raise FileNotFoundError(
                     "Chromium application was not found in the DMG."
                 )
-            shutil.copytree(app, prepared / app.name)
+            # Frameworks rely on symlinks; following them would triple the size
+            # and break the bundle's layout and signature.
+            shutil.copytree(app, prepared / app.name, symlinks=True)
         finally:
             _unmount_dmg(mount)
     else:
