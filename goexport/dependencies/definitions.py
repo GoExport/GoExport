@@ -28,7 +28,7 @@ DOWNLOADS = {
     "Darwin": {
         "chromium": "https://github.com/kramred/ungoogled-chromium-macos/releases/download/87.0.4280.141-1.1/ungoogled-chromium_87.0.4280.141-1.1_macos.dmg",
         "chromedriver": "https://chromedriver.storage.googleapis.com/87.0.4280.88/chromedriver_mac64.zip",
-        "ffmpeg": "https://evermeet.cx/ffmpeg/getrelease/zip",
+        "ffmpeg": "https://evermeet.cx/ffmpeg/ffmpeg-9.1.zip",
         "flash": "https://github.com/GoExport/goexport-flash-player/releases/latest/download/PepperFlashPlayer.plugin.zip",
     },
 }

@@ -44,7 +44,10 @@ jobs:
           cp version.txt gui/version.txt
 
       - name: Download runtime dependencies
-        run: python scripts/download_dependencies.py
+        run: |
+          python scripts/download_dependencies.py
+          shasum -a 256 bin/ffmpeg/bin/ffmpeg
+          bin/ffmpeg/bin/ffmpeg -version | head -3
 
       - name: Ad-hoc sign Flash Player
         run: |
