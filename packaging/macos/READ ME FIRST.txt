@@ -1,0 +1,26 @@
+GoExport for Intel Macs (test build)
+
+You need macOS 13 (Ventura) or newer. To check: Apple menu > About This Mac.
+
+ONE-TIME SETUP
+1. Install OBS Studio from https://obsproject.com (choose the Intel version).
+2. Open OBS. Go to Tools > WebSocket Server Settings.
+   Tick "Enable WebSocket server" and keep "Enable Authentication" on.
+   Click "Show Connect Info" to see the password.
+3. When macOS asks, allow OBS under
+   System Settings > Privacy & Security > Screen Recording, then reopen OBS.
+
+EVERY TIME
+1. Open OBS and leave it running.
+2. Start Wrapper: Offline.
+3. Double-click "Start GoExport.command".
+   The first time, right-click it, choose Open, then Open again.
+   Type the OBS password when it asks.
+4. Pick a preset, enter the video ID and click Export Video.
+   The movie plays full screen while it records. Don't touch the Mac until
+   it finishes.
+
+IF IT DOESN'T WORK
+Open Terminal, type "cd " (with a space), drag this folder in, press Return,
+then run:   ./GoExport doctor
+Send a picture of what it prints, plus the error GoExport showed.

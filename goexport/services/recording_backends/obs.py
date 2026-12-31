@@ -293,6 +293,14 @@ class OBSBackend:
         self._configure_audio_source(audio_kind, input_names)
         scene_item = self.client.get_scene_item_id(GOEXPORT_SCENE, GOEXPORT_VIDEO_INPUT)
         width, height = self.args.resolution
+        # Fullscreen Chromium covers the whole display, which is 16:10 on most
+        # MacBooks. Flash centres the movie in it, so fill the frame and let the
+        # letterbox fall outside instead of squashing the movie.
+        bounds_type = (
+            "OBS_BOUNDS_SCALE_OUTER"
+            if config.SYSTEM == "Darwin"
+            else "OBS_BOUNDS_STRETCH"
+        )
         self.client.set_scene_item_transform(
             GOEXPORT_SCENE,
             scene_item.scene_item_id,
@@ -300,7 +308,7 @@ class OBSBackend:
                 "positionX": 0.0,
                 "positionY": 0.0,
                 "alignment": 5,
-                "boundsType": "OBS_BOUNDS_STRETCH",
+                "boundsType": bounds_type,
                 "boundsAlignment": 0,
                 "boundsWidth": float(width),
                 "boundsHeight": float(height),

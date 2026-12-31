@@ -5,6 +5,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, call, patch
 
+from goexport.commands import record
 from goexport.services.recording_backends import create_recording_backend, obs
 from goexport.services.recording_backends.base import CaptureArtifacts
 from goexport.services.recording_backends.capturekit import CaptureKitBackend
@@ -18,6 +19,24 @@ from goexport.services.recording_backends.obs import (
 
 def response(**kwargs):
     return SimpleNamespace(**kwargs)
+
+
+class MacOSBackendSelectionTests(unittest.TestCase):
+    def selected_backend(self, system, requested):
+        args = Namespace(capture_backend=requested)
+        with (
+            patch.object(record.config, "SYSTEM", system),
+            patch.object(record, "RecordingService") as service,
+        ):
+            record.record_video(args)
+        return service.call_args.args[0].capture_backend
+
+    def test_macos_records_with_obs_when_capturekit_is_requested(self):
+        self.assertEqual(self.selected_backend("Darwin", "capturekit"), "obs")
+
+    def test_other_systems_keep_the_requested_backend(self):
+        self.assertEqual(self.selected_backend("Windows", "capturekit"), "capturekit")
+        self.assertEqual(self.selected_backend("Linux", "obs"), "obs")
 
 
 class OBSBackendTests(unittest.TestCase):
@@ -142,6 +161,8 @@ class OBSBackendTests(unittest.TestCase):
         self.client.set_current_program_scene.assert_called_once_with(GOEXPORT_SCENE)
         transform = self.client.set_scene_item_transform.call_args.args[2]
         self.assertEqual(transform["alignment"], 5)
+        self.assertEqual(transform["boundsType"], "OBS_BOUNDS_SCALE_OUTER")
+        self.assertEqual(transform["boundsAlignment"], 0)
         self.assertEqual(transform["boundsWidth"], 1280.0)
         self.assertEqual(transform["boundsHeight"], 720.0)
 

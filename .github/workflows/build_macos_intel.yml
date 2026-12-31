@@ -1,0 +1,128 @@
+# Unreleased test build for Intel Macs on macOS 13 or newer. It publishes only a
+# workflow artifact; the release workflow does not use it.
+name: Build Intel Mac test build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - claude/great-goldberg-wwe77c
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (Intel Mac)
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -r gui/requirements.txt
+          # On this macOS 15 runner pip prefers NumPy's macOS 14 wheel, which
+          # cannot load on macOS 13. Replace it with the macOS 10.13 wheel.
+          numpy_version=$(python -c "import numpy; print(numpy.__version__)")
+          pip download "numpy==$numpy_version" --no-deps --only-binary :all: \
+            --platform macosx_10_13_x86_64 --dest wheels
+          pip install --force-reinstall --no-deps wheels/numpy-*.whl
+
+      - name: Write version
+        run: |
+          printf 'v2.0.0-mac-%s\n' "${GITHUB_SHA::7}" > version.txt
+          cp version.txt gui/version.txt
+
+      - name: Download runtime dependencies
+        run: python scripts/download_dependencies.py
+
+      - name: Ad-hoc sign Flash Player
+        run: |
+          codesign --force --deep --sign - bin/ungoogled-chromium/extensions/PepperFlashPlayer.plugin
+          codesign --verify --deep --strict bin/ungoogled-chromium/extensions/PepperFlashPlayer.plugin
+
+      - name: Unit tests
+        run: python -m unittest tests.test_recording_backends tests.test_doctor -v
+
+      - name: Build GoExport and its GUI
+        run: |
+          pyinstaller GoExport.spec
+          cd gui
+          python -m PyInstaller GoExport-GUI.spec --noconfirm --clean
+
+      - name: Assemble
+        run: |
+          app="dist/GoExport-mac"
+          mkdir "$app"
+          cp dist/GoExport gui/dist/GoExport-GUI "$app/"
+          cp -R bin resources "$app/"
+          cp README.md LICENSE config.toml gui/presets.toml "$app/"
+          cp packaging/macos/* "$app/"
+
+      - name: Check everything can run on macOS 13
+        run: |
+          # One-file executables hide their libraries, so also check the
+          # installed packages that PyInstaller collected them from.
+          python scripts/check_macos_target.py 13.0 dist/GoExport-mac \
+            "$(python -c 'import sysconfig; print(sysconfig.get_path("platlib"))')"
+
+      - name: Smoke test the assembled build
+        run: |
+          cd dist/GoExport-mac
+          ./GoExport --help
+          ./GoExport doctor
+          ./GoExport-GUI --smoke-test &
+          gui=$!
+          for _ in $(seq 60); do
+            kill -0 "$gui" 2>/dev/null || break
+            sleep 1
+          done
+          if kill -0 "$gui" 2>/dev/null; then
+            kill "$gui"
+            echo "The GUI did not finish its smoke test." >&2
+            exit 1
+          fi
+          wait "$gui"
+
+      - name: Check Chromium loads Flash
+        run: |
+          python - <<'PY'
+          from goexport import config
+          from goexport.services.browser import BrowserService
+
+          service = BrowserService(
+              config.CHROME_PATH,
+              config.CHROMEDRIVER_PATH,
+              config.FLASH_PLUGIN_PATH,
+              config.FLASH_PLUGIN_VERSION,
+              use_virtual_display=False,
+          )
+          try:
+              driver = service.create_driver()
+              driver.get("chrome://version")
+              plugins = driver.execute_script(
+                  "return Array.from(navigator.plugins).map(p => p.name)"
+              )
+              print(plugins)
+              assert "Shockwave Flash" in plugins
+          finally:
+              service.close()
+          PY
+
+      - name: Package
+        run: ditto -c -k --keepParent dist/GoExport-mac GoExport-mac-intel.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GoExport-mac-intel
+          path: GoExport-mac-intel.zip

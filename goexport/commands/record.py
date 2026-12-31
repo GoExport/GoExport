@@ -143,4 +143,9 @@ def entry(args: argparse.Namespace) -> int:
 
 
 def record_video(args: argparse.Namespace) -> int:
+    if config.SYSTEM == "Darwin" and args.capture_backend == "capturekit":
+        # CaptureKit never works on macOS, but it is the default and the GUI
+        # always requests it, so use the one backend that can record there.
+        logger.warning("CaptureKit does not support macOS; recording with OBS Studio.")
+        args.capture_backend = "obs"
     return RecordingService(args).run()
