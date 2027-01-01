@@ -283,6 +283,40 @@ class CaptureKitBackendTests(unittest.TestCase):
         sources = self.backend()._audio_sources(window(pid=None), driver)
         self.assertEqual(sources[0].pid, 7)
 
+    # -- FFmpeg compatibility (issue #41) ----------------------------------
+    def encoder_command(self):
+        """The FFmpeg command CaptureKit builds once a backend is prepared."""
+        from capturekit.encoding import ffmpeg
+
+        with tempfile.TemporaryDirectory() as directory:
+            self.prepared(directory)
+        return ffmpeg.build_command(
+            "ffmpeg",
+            output="out.mkv",
+            container=ck.Container.MKV,
+            encoder="libx264",
+            cfg=ck.EncoderConfig(encoder="libx264"),
+            video_size=(1280, 720),
+            fps=24,
+            audio_inputs=[ffmpeg.AudioInput("audio-pipe", 48_000, 2, "chromium")],
+        )
+
+    def test_encoder_inputs_do_not_use_the_removed_queue_size_option(self):
+        # CaptureKit 0.1.0 set it; FFmpeg 9.1 and newer exit because of it.
+        command = self.encoder_command()
+        self.assertNotIn("-thread_queue_size", command)
+        self.assertEqual(command.count("-i"), 2)
+        video, audio = command.index("pipe:0"), command.index("audio-pipe")
+        self.assertEqual(
+            command[command.index("-n") + 1 : video],
+            "-probesize 32 -analyzeduration 0 -f rawvideo -pix_fmt bgra "
+            "-video_size 1280x720 -framerate 24 -i".split(),
+        )
+        self.assertEqual(
+            command[video + 1 : audio],
+            "-probesize 32 -analyzeduration 0 -f f32le -ar 48000 -ac 2 -i".split(),
+        )
+
     # -- configuration and lifecycle ---------------------------------------
     def prepared(self, directory):
         backend = self.backend()

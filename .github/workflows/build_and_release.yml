@@ -118,6 +118,13 @@ jobs:
         run: |
           python -m unittest tests.test_challenge tests.test_anubis tests.test_verification tests.test_window_presenter tests.test_vnc -v
 
+      # The FFmpeg download follows its release branch; check that the build being
+      # shipped accepts the commands CaptureKit and GoExport use (issue #41).
+      - name: Test downloaded FFmpeg
+        run: |
+          bin/ffmpeg/bin/ffmpeg -version
+          python -m unittest tests.test_ffmpeg_integration tests.test_capturekit_backend tests.test_build -v
+
       - name: Build GoExport
         run: |
           pyinstaller GoExport.spec

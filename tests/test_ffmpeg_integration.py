@@ -117,6 +117,41 @@ class FFmpegIntegrationTests(unittest.TestCase):
             self.assert_decodable(output, 24)
             self.assertFalse(combined.exists())
 
+    def test_capturekit_encoder_command_is_accepted(self):
+        """Issue #41: FFmpeg 9.1 rejected the options CaptureKit used."""
+        import capturekit as ck
+        from capturekit.encoding import ffmpeg
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            combined, output = root / "capture.video.mkv", root / "output.mp4"
+            # One second of silence; a file stands in for the audio pipe.
+            audio = root / "audio.f32"
+            audio.write_bytes(bytes(48_000 * 2 * 4))
+            process = ffmpeg.FFmpegProcess(
+                ffmpeg.build_command(
+                    str(config.FFMPEG_PATH),
+                    output=str(combined),
+                    container=ck.Container.MKV,
+                    encoder="libx264",
+                    cfg=ck.EncoderConfig(encoder="libx264", audio_codec="pcm_s16le"),
+                    video_size=(16, 16),
+                    fps=24,
+                    audio_inputs=[ffmpeg.AudioInput(str(audio), 48_000, 2, "test")],
+                )
+            )
+            try:
+                for _ in range(24):
+                    process.write(bytes(16 * 16 * 4))
+            finally:
+                process.close_stdin()
+                returncode = process.wait(30)
+            self.assertEqual(returncode, 0, process.stderr_tail)
+            FFmpegMuxer(config.FFMPEG_PATH).mux_combined(
+                combined, output, has_audio=True
+            )
+            self.assert_decodable(output, 24)
+
     def test_combined_recording_keeps_every_video_frame(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

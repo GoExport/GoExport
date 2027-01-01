@@ -6,4 +6,4 @@ select = ["E4", "E7", "E9", "F", "I"]
 
 [tool.mypy]
 ignore_missing_imports = true
-files = ["goexport", "scripts", "main.py"]
+files = ["goexport", "scripts", "main.py", "build.py"]

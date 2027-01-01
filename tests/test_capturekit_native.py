@@ -74,7 +74,7 @@ var player = {
     }
 };
 window.startRecord = 1;
-</script></head><body onclick="unlockAudio()"></body></html>
+</script></head><body onclick="unlockAudio()"><div id="player"></div></body></html>
 """
 
 
@@ -190,7 +190,8 @@ class CaptureKitNativeRecordingTests(unittest.TestCase):
     def assert_stream_format(self, output, width, height):
         info = _probe(output)
         self.assertRegex(info, rf"Video: h264.*\b{width}x{height}\b")
-        self.assertRegex(info, r"\b24 fps\b")
+        # FFmpeg 9.0 displays the average rate of remuxed MP4 files as 24.01.
+        self.assertRegex(info, r"\b24 tbr\b")
         self.assertRegex(info, r"Audio: aac")
 
     def test_mp4_window_capture_is_cropped_timed_and_synchronized(self):

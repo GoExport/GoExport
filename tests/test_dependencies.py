@@ -204,6 +204,8 @@ class DependencyCliBoundaryTests(unittest.TestCase):
             patch.object(download_dependencies, "setup_logging"),
         ):
             self.assertEqual(download_dependencies.main(), 0)
+            manager.install.assert_not_called()
+            self.assertEqual(download_dependencies.main(["--update"]), 0)
         manager.install_all.assert_called_once_with()
 
 

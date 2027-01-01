@@ -88,14 +88,22 @@ python scripts/download_dependencies.py
 python main.py doctor
 ```
 
+To build the CLI and GUI into `dist/GoExport`, laid out like a release and ready to run:
+
+```sh
+./build.sh          # Windows: .\build.cmd
+```
+
+See [Development and Releases](https://github.com/GoExport/GoExport/wiki/Development%E2%80%90and%E2%80%90Releases) for its prerequisites and options.
+
 Checks to run before a pull request:
 
 ```sh
 python -m unittest discover -s tests -v
-python -m ruff check goexport scripts tests main.py
-python -m ruff format --check goexport scripts tests main.py
+python -m ruff check goexport scripts tests main.py build.py
+python -m ruff format --check goexport scripts tests main.py build.py
 python -m mypy
-python -m compileall -q goexport scripts tests main.py
+python -m compileall -q goexport scripts tests main.py build.py
 python -m pip check
 ```
 

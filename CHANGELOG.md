@@ -4,6 +4,15 @@
 
 #### Note: MacOS isn't supported, the build is present but it doesn't work properly. If you want to contribute, help on the MacOS build is appreciated.
 
+### New in 2.0.0b29
+
+- Fixed recordings failing with "FFmpeg stopped accepting video" and "Option thread_queue_size cannot be applied to input url" since FFmpeg 9.1. Existing installations only need the new GoExport; FFmpeg 9.0 and 9.1 both work. (#41)
+- Updated CaptureKit to 0.1.1, which supports FFmpeg 9.1.
+- Added `build.py` with `build.cmd` and `build.sh` launchers, which build the CLI and GUI into a ready-to-run `dist/GoExport` folder.
+- Releases now test the FFmpeg version they ship before they are built.
+
+### All changes in 2.0.0
+
 - Reworked GoExport into `record` and frame-by-frame `export` CLI commands with shared validation and platform-aware runtime configuration.
 - Added newline-delimited JSON progress, completion, and error reporting for programmatic CLI use.
 - Added the `doctor` command for checking the local GoExport runtime setup.
