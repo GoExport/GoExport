@@ -3,9 +3,11 @@
 import contextlib
 import importlib.util
 import io
+import itertools
 import os
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -18,9 +20,16 @@ build = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(build)
 
 
+# build.py notices changes by size and timestamp. Two writes in a test can share
+# one tick of the file system's clock, so every write gets a later second.
+_timestamps = itertools.count(time.time_ns(), 1_000_000_000)
+
+
 def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
+    timestamp = next(_timestamps)
+    os.utime(path, ns=(timestamp, timestamp))
     return path
 
 
